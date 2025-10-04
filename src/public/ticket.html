@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Ticket</title>
+  <style>body{font-family:system-ui;margin:2rem}label{display:block;margin:.5rem 0}</style>
+</head>
+<body>
+  <a href="/tickets">Back</a>
+  <h2 id="title"></h2>
+  <div id="meta"></div>
+  <h3>Comment</h3>
+  <textarea id="body"></textarea>
+  <button id="comment">Post</button>
+  <h3>Timeline</h3>
+  <ul id="timeline"></ul>
+  <script>
+    const headers = () => ({ 'X-User-Id': localStorage.getItem('xUserId') || '' });
+    const id = location.pathname.split('/').pop();
+    async function load(){
+      const r = await fetch(`/api/tickets/${id}`, { headers: headers() });
+      const t = await r.json();
+      document.getElementById('title').textContent = `${t.title} [${t.status}] ${t.breached? '⏰breached' : ''}`;
+      document.getElementById('meta').textContent = `Priority: ${t.priority} | Due: ${new Date(t.dueAt).toLocaleString()}`;
+      const tl = document.getElementById('timeline');
+      tl.innerHTML = '';
+      t.timeline.slice().reverse().forEach(ev => {
+        const li = document.createElement('li');
+        li.textContent = `${new Date(ev.at).toLocaleString()} - ${ev.action}`;
+        tl.appendChild(li);
+      });
+    }
+    document.getElementById('comment').onclick = async () => {
+      const body = document.getElementById('body').value;
+      const r = await fetch(`/api/tickets/${id}/comments`, { method: 'POST', headers: { ...headers(), 'Content-Type': 'application/json' }, body: JSON.stringify({ body }) });
+      if(!r.ok){ alert(await r.text()); return; }
+      await load();
+    };
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "HelpDesk Mini (Tickets + SLA + Comments)",
+  "endpoints": [
+    "/api/health",
+    "/api/_meta",
+    "/api/tickets",
+    "/api/tickets/:id",
+    "/api/tickets/:id/comments"
+  ]
+}
