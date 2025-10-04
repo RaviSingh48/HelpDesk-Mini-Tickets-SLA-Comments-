@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>New Ticket</title>
+  <style>body{font-family:system-ui;margin:2rem}label{display:block;margin:.5rem 0}</style>
+</head>
+<body>
+  <a href="/tickets">Back</a>
+  <h2>Create Ticket</h2>
+  <label>Title <input id="title" /></label>
+  <label>Description <textarea id="desc"></textarea></label>
+  <label>Priority
+    <select id="prio">
+      <option>low</option>
+      <option selected>medium</option>
+      <option>high</option>
+    </select>
+  </label>
+  <button id="create">Create</button>
+  <script>
+    const headers = () => ({ 'X-User-Id': localStorage.getItem('xUserId') || '', 'Idempotency-Key': crypto.randomUUID() });
+    document.getElementById('create').onclick = async () => {
+      const r = await fetch('/api/tickets', {
+        method: 'POST', headers: headers(),
+        body: JSON.stringify({ title: document.getElementById('title').value, description: document.getElementById('desc').value, priority: document.getElementById('prio').value })
+      });
+      const data = await r.json();
+      if(r.ok) location.href = `/tickets/${data.id}`; else alert(JSON.stringify(data));
+    };
+  </script>
+</body>
+</html>
