@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Tickets</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; }
+      .breached { color: #b00020; font-weight: bold; }
+      .toolbar { display: flex; gap: 1rem; align-items: center; }
+      table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+      th, td { border: 1px solid #ddd; padding: 8px; }
+      th { background: #f2f2f2; text-align: left; }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <form method="get" action="/tickets">
+        <input name="q" placeholder="Search title or description" value="<%= q %>" />
+        <button type="submit">Search</button>
+      </form>
+      <a href="/tickets/new">New Ticket</a>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>SLA Due</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% tickets.forEach(t => { %>
+          <tr>
+            <td><a href="/tickets/<%= t.id %>"><%= t.title %></a></td>
+            <td><%= t.status %></td>
+            <td><%= t.priority %></td>
+            <td class="<%= t.breached ? 'breached' : '' %>"><%= t.sla_due_at %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </body>
+</html>
