@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Ticket</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; }
+      .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; }
+      .card { border: 1px solid #ddd; padding: 1rem; border-radius: 6px; }
+      .timeline-item { border-left: 3px solid #ccc; margin-left: 0.5rem; padding-left: 0.75rem; }
+      .comment { border-bottom: 1px solid #eee; padding: 0.5rem 0; }
+    </style>
+  </head>
+  <body>
+    <a href="/tickets">← Back</a>
+    <h1><%= ticket.title %></h1>
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h3>Description</h3>
+          <p><%= ticket.description %></p>
+        </div>
+        <div class="card">
+          <h3>Comments</h3>
+          <% comments.forEach(c => { %>
+            <div class="comment">
+              <div><strong><%= c.author_name %></strong> <small><%= c.created_at %></small></div>
+              <div><%= c.body %></div>
+            </div>
+          <% }) %>
+          <form method="post" action="/api/tickets/<%= ticket.id %>/comments" onsubmit="return submitComment(event)">
+            <textarea name="body" rows="4" style="width:100%" required></textarea>
+            <button type="submit">Add Comment</button>
+          </form>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Details</h3>
+          <div>Status: <%= ticket.status %></div>
+          <div>Priority: <%= ticket.priority %></div>
+          <div>SLA Due: <%= ticket.sla_due_at %></div>
+          <div>Last Comment: <%= ticket.last_comment_at || '-' %></div>
+        </div>
+        <div class="card">
+          <h3>Timeline</h3>
+          <% timeline.forEach(t => { %>
+            <div class="timeline-item">
+              <div><strong><%= t.action %></strong> <small><%= t.created_at %></small></div>
+              <pre style="white-space:pre-wrap"><%= t.meta %></pre>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function submitComment(e){
+        e.preventDefault();
+        const form = e.target;
+        const body = form.body.value;
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json','x-role':'user','x-user-id':localStorage.getItem('userId')||''},
+          body: JSON.stringify({ body })
+        });
+        if(res.ok){ location.reload(); } else { alert('Failed to comment'); }
+      }
+      // Provide a default userId for demo
+      if(!localStorage.getItem('userId')){ localStorage.setItem('userId','demo-user'); }
+    </script>
+  </body>
+</html>
